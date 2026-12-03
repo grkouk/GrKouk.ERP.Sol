@@ -296,3 +296,65 @@ input:disabled, select:disabled, .picker:disabled { opacity: 1; color: var(--mut
 
 .toast.ok { background: var(--ok); color: #fff; }
 .toast.bad { background: var(--danger); color: #fff; }
+
+/* ---------- price check ---------- */
+
+/* A label that looks like a button and opens its (visually hidden) file input. Not display:none:
+   iOS does not always open a display:none file input from its label. */
+label.filebtn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    margin: 0;
+    padding: 10px 8px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+label.filebtn.primary { background: var(--accent); color: var(--accent-text); }
+label.filebtn.busy { opacity: .55; pointer-events: none; }
+
+label.filebtn input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pricesearch { display: flex; gap: 8px; margin-top: 12px; }
+.pricesearch input { margin-top: 0; flex: 1 1 0; min-width: 0; }
+.pricesearch button { flex: 0 0 auto; }
+
+.pricestatus { margin: 10px 0 0; }
+
+.price .head { display: flex; justify-content: space-between; gap: 12px; }
+.price .codes { font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.price .pack {
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 13px;
+}
+.price .best { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.price .shops { margin-top: 8px; }
+.price .shop { padding: 8px 0 0; border-top: 1px solid var(--line); margin-top: 8px; }
+.price .shop .sname { font-size: 13px; color: var(--muted); }
+.price .shop .main { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.price .shop .main strong { font-size: 18px; }
+.price .shop .sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.price .shop.none .main { color: var(--muted); }

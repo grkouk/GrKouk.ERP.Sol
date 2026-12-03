@@ -390,14 +390,24 @@
         else toast(message, 'bad');
     }
 
+    var TABS = {
+        form: { tab: 'formTab', button: 'tabFormBtn' },
+        list: { tab: 'listTab', button: 'tabListBtn' },
+        price: { tab: 'priceTab', button: 'tabPriceBtn' }
+    };
+
     function showTab(name) {
-        var isForm = name === 'form';
-        $('formTab').hidden = !isForm;
-        $('listTab').hidden = isForm;
-        $('tabFormBtn').classList.toggle('active', isForm);
-        $('tabListBtn').classList.toggle('active', !isForm);
+        Object.keys(TABS).forEach(function (k) {
+            $(TABS[k].tab).hidden = k !== name;
+            $(TABS[k].button).classList.toggle('active', k === name);
+        });
+        // Prices are shown for every shop: the company picker does not apply there. Hidden, not
+        // removed, so the bar keeps its layout.
+        $('companySelect').style.visibility = name === 'price' ? 'hidden' : '';
         window.scrollTo(0, 0);
-        if (!isForm && !state.listLoaded) loadList();
+        if (name === 'list' && !state.listLoaded) loadList();
+        // Fetch the barcode reader now, so it is ready by the time the photo is taken.
+        if (name === 'price') loadDecoder().catch(function () { /* reported when a photo is read */ });
     }
 
     // ---------- login ----------
@@ -861,6 +871,304 @@
         searchTimer = setTimeout(loadList, 500);
     }
 
+    // ---------- price check ----------
+    //
+    // What each shop pays for an item, for comparing with a cash & carry shelf price. Barcodes are
+    // read from a PHOTO (file input), not a live camera: the site is plain HTTP and iOS gives an
+    // insecure page no camera stream. The reader (zxing-wasm, lib/zxing) is loaded the first time
+    // the tab opens, so the payments screens never download it.
+
+    // Retail codes on single items + Code128 / ITF-14 seen on cartons.
+    var DECODE_FORMATS = ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'ITF14'];
+    // Longest side of each attempt. A 12 MP photo is ~4000 px and slow to read whole; barcodes
+    // usually read best around 1000-2000 px. Same order as the test page (scan-test.html).
+    var DECODE_SIZES = [1600, 1000, 2400, 3200];
+
+    var decoderPromise = null;
+
+    function loadDecoder() {
+        if (!decoderPromise) {
+            decoderPromise = new Promise(function (resolve, reject) {
+                if (window.ZXingWASM) { resolve(); return; }
+                var script = document.createElement('script');
+                script.src = 'lib/zxing/zxing-reader.js?v=1';
+                script.onload = function () { resolve(); };
+                script.onerror = function () { reject(new Error('Δεν φορτώθηκε ο αναγνώστης barcode.')); };
+                document.head.appendChild(script);
+            }).then(function () {
+                var wasmUrl = new URL('lib/zxing/zxing_reader.wasm?v=1', location.href).href;
+                return window.ZXingWASM.prepareZXingModule({
+                    // The library's default is a CDN; the file is served by this site.
+                    overrides: {
+                        locateFile: function (path, prefix) { return /\.wasm$/.test(path) ? wasmUrl : prefix + path; }
+                    },
+                    fireImmediately: true
+                });
+            });
+            // A failed load is tried again next time instead of being remembered.
+            decoderPromise.catch(function () { decoderPromise = null; });
+        }
+        return decoderPromise;
+    }
+
+    function loadImage(file) {
+        return new Promise(function (resolve, reject) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+            img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Η φωτογραφία δεν ανοίγει.')); };
+            img.src = url;
+        });
+    }
+
+    // The photo with its longest side = maxSide (never enlarged). Safari applies EXIF orientation.
+    function scaledCanvas(img, maxSide) {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var k = Math.min(1, maxSide / Math.max(w, h));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(w * k));
+        canvas.height = Math.max(1, Math.round(h * k));
+        canvas.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas;
+    }
+
+    // iOS holds canvas memory until the size is reset; a few full-size canvases can crash the page.
+    function releaseCanvas(canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+    }
+
+    // The barcode text, or null when none is found at any size.
+    async function decodePhoto(file) {
+        await loadDecoder();
+        var img = await loadImage(file);
+        var full = Math.max(img.naturalWidth, img.naturalHeight);
+        var options = {
+            formats: DECODE_FORMATS,
+            tryHarder: true,
+            tryRotate: true,
+            tryInvert: false,
+            tryDownscale: true,
+            maxNumberOfSymbols: 1
+        };
+        var tried = [];
+        for (var i = 0; i < DECODE_SIZES.length; i++) {
+            var side = Math.min(DECODE_SIZES[i], full);
+            if (tried.indexOf(side) >= 0) continue;
+            tried.push(side);
+            var canvas = scaledCanvas(img, side);
+            try {
+                var data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+                var results = await window.ZXingWASM.readBarcodes(data, options);
+                for (var j = 0; j < results.length; j++) {
+                    if (results[j].isValid && results[j].text) return results[j].text;
+                }
+            } finally {
+                releaseCanvas(canvas);
+            }
+        }
+        return null;
+    }
+
+    var priceMoneyFormat = new Intl.NumberFormat('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+    var quantityFormat = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 3 });
+
+    // Unit prices keep a third decimal: a cheap item's cost differs in it.
+    function priceMoney(n) { return priceMoneyFormat.format(Number(n) || 0) + ' €'; }
+
+    function priceStatus(message, kind) {
+        var p = $('priceStatus');
+        p.textContent = message || '';
+        p.className = 'hint pricestatus' + (kind === 'bad' ? ' error' : '');
+        p.hidden = !message;
+    }
+
+    var priceBusy = false;
+    var priceSeq = 0;
+
+    function setPriceBusy(on) {
+        priceBusy = on;
+        $('priceCameraBtn').classList.toggle('busy', on);
+        $('priceLibraryBtn').classList.toggle('busy', on);
+        $('priceFindBtn').disabled = on;
+    }
+
+    function priceError(e) {
+        if (e instanceof SessionExpired) { handleError(e); return; }
+        priceStatus((e && e.message) || 'Άγνωστο σφάλμα.', 'bad');
+    }
+
+    async function onPricePhoto(input) {
+        var file = input.files && input.files[0];
+        input.value = ''; // the same photo can be chosen again
+        if (!file || priceBusy) return;
+        var seq = ++priceSeq;
+        setPriceBusy(true);
+        $('priceRows').textContent = '';
+        priceStatus('Ανάγνωση barcode…');
+        try {
+            var code = await decodePhoto(file);
+            if (seq !== priceSeq) return;
+            if (!code) {
+                priceStatus('Δεν διαβάστηκε barcode. Δοκιμάστε πιο κοντά, χωρίς αντανάκλαση, ή γράψτε τα ψηφία.', 'bad');
+                return;
+            }
+            $('priceQuery').value = code;
+            await findByCode(code, seq);
+        } catch (e) {
+            if (seq === priceSeq) priceError(e);
+        } finally {
+            if (seq === priceSeq) setPriceBusy(false);
+        }
+    }
+
+    async function onPriceSubmit(ev) {
+        ev.preventDefault();
+        var text = $('priceQuery').value.trim();
+        if (!text || priceBusy) return;
+        $('priceQuery').blur(); // closes the keyboard so the result is visible
+        var seq = ++priceSeq;
+        setPriceBusy(true);
+        $('priceRows').textContent = '';
+        try {
+            // Digits only = a barcode typed by hand (or read with the keyboard's "Scan Text").
+            var compact = text.replace(/\s/g, '');
+            if (/^\d{6,}$/.test(compact)) await findByCode(compact, seq);
+            else await findByName(text, seq);
+        } catch (e) {
+            if (seq === priceSeq) priceError(e);
+        } finally {
+            if (seq === priceSeq) setPriceBusy(false);
+        }
+    }
+
+    async function findByCode(code, seq) {
+        priceStatus('Αναζήτηση ' + code + '…');
+        var data = await api('GET', 'PriceCheck/by-code?' + query({ code: code }));
+        if (seq !== priceSeq) return;
+        var items = (data && data.items) || [];
+        if (items.length === 0) {
+            priceStatus('Ο κωδικός ' + code + ' δεν βρέθηκε. Δοκιμάστε με το όνομα του είδους.', 'bad');
+            return;
+        }
+        priceStatus(items.length > 1 ? 'Ο κωδικός ανήκει σε ' + items.length + ' είδη.' : '');
+        renderPrices(items, true);
+    }
+
+    async function findByName(text, seq) {
+        priceStatus('Αναζήτηση…');
+        var data = await api('GET', 'PriceCheck/search?' + query({ q: text }));
+        if (seq !== priceSeq) return;
+        var items = (data && data.items) || [];
+        if (items.length === 0) {
+            priceStatus('Δεν βρέθηκε είδος. Γράψτε τουλάχιστον δύο γράμματα ανά λέξη.', 'bad');
+            return;
+        }
+        priceStatus(items.length + (items.length === 1 ? ' είδος' : ' είδη') +
+            (data.more ? ' — υπάρχουν κι άλλα, γράψτε περισσότερα για να περιορίσετε' : '') + '.');
+        renderPrices(items, items.length === 1);
+    }
+
+    function renderPrices(items, expanded) {
+        var box = $('priceRows');
+        box.textContent = '';
+        items.forEach(function (it) { box.appendChild(priceCard(it, expanded)); });
+    }
+
+    // The lowest last purchase price over the shops, per main unit; null when no shop has one.
+    function lowestPrice(it) {
+        var prices = (it.shops || [])
+            .filter(function (s) { return s.hasCost && Number(s.lastPurchasePrice) > 0; })
+            .map(function (s) { return Number(s.lastPurchasePrice); });
+        return prices.length ? Math.min.apply(null, prices) : null;
+    }
+
+    function priceCard(it, expanded) {
+        var card = el('div', 'item price');
+        var qty = Number(it.matchedQuantity) || 1;
+        var unit = it.mainUnit || 'μον.';
+        var rate = it.vatRate === null || it.vatRate === undefined ? null : Number(it.vatRate);
+
+        var head = el('div', 'head');
+        head.appendChild(el('span', 'name', it.name || ''));
+        var best = lowestPrice(it);
+        head.appendChild(el('span', 'best', best === null ? '—' : priceMoney(best)));
+        card.appendChild(head);
+
+        var codes = el('div', 'codes');
+        if (!it.active) codes.appendChild(el('span', 'tag', 'ανενεργό'));
+        var codeParts = ['Κωδ. ' + (it.itemCode || '')];
+        if (it.matchedCode && it.matchedCode !== it.itemCode) codeParts.push(it.matchedCode);
+        codeParts.push(rate === null ? 'ΦΠΑ ;' : 'ΦΠΑ ' + quantityFormat.format(rate * 100) + '%');
+        codes.appendChild(document.createTextNode(codeParts.join(' · ')));
+        card.appendChild(codes);
+
+        if (qty !== 1) {
+            card.appendChild(el('div', 'pack', 'Ο κωδικός είναι ' + (it.matchedUnit || 'συσκευασία') + ' = ' +
+                quantityFormat.format(qty) + ' ' + unit + '. Τιμές ανά ' + unit + ' και ανά συσκευασία.'));
+        }
+
+        var shops = el('div', 'shops');
+        (it.shops || []).forEach(function (s) { shops.appendChild(shopRow(s, qty, unit, rate)); });
+        if (!it.shops || it.shops.length === 0) shops.appendChild(el('div', 'codes', 'Κανένα κατάστημα δεν έχει τιμή αγοράς.'));
+        shops.hidden = !expanded;
+        card.appendChild(shops);
+
+        // A name search lists items closed; a tap opens one. Keyboard: Enter/Space.
+        if (!expanded) {
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
+            var toggle = function () { shops.hidden = !shops.hidden; };
+            card.addEventListener('click', toggle);
+            card.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+            });
+        }
+        return card;
+    }
+
+    function withVat(net, rate) { return rate === null ? null : net * (1 + rate); }
+
+    function shopRow(s, qty, unit, rate) {
+        var row = el('div', 'shop');
+        row.appendChild(el('div', 'sname', s.shopName || s.shopId || ''));
+        var last = Number(s.lastPurchasePrice) || 0;
+        var avg = Number(s.averageCost) || 0;
+
+        if (!s.hasCost) {
+            row.classList.add('none');
+            row.appendChild(el('div', 'main', 'Χωρίς τιμή αγοράς σε αυτό το κατάστημα'));
+            return row;
+        }
+
+        var main = el('div', 'main');
+        if (last > 0) {
+            var left = el('span');
+            left.appendChild(el('strong', null, priceMoney(last)));
+            left.appendChild(document.createTextNode(' + ΦΠΑ'));
+            main.appendChild(left);
+            var gross = withVat(last, rate);
+            main.appendChild(el('span', null, gross === null ? '' : priceMoney(gross) + ' με ΦΠΑ'));
+        } else {
+            main.appendChild(el('span', null, 'Χωρίς τελευταία τιμή αγοράς'));
+        }
+        row.appendChild(main);
+
+        var lines = [];
+        if (last > 0) {
+            lines.push('Τελευταία αγορά, ανά ' + unit);
+            if (qty !== 1) {
+                var pack = last * qty;
+                var packGross = withVat(pack, rate);
+                lines.push('× ' + quantityFormat.format(qty) + ' = ' + priceMoney(pack) + ' + ΦΠΑ' +
+                    (packGross === null ? '' : ' · ' + priceMoney(packGross) + ' με ΦΠΑ'));
+            }
+        }
+        if (avg > 0) lines.push('Μέσο κόστος ' + priceMoney(avg) + ' + ΦΠΑ');
+        lines.forEach(function (l) { row.appendChild(el('div', 'sub', l)); });
+        return row;
+    }
+
     // ---------- wiring ----------
 
     function init() {
@@ -873,6 +1181,11 @@
             showTab('form');
         });
         $('tabListBtn').addEventListener('click', function () { showTab('list'); });
+        $('tabPriceBtn').addEventListener('click', function () { showTab('price'); });
+
+        $('priceCamera').addEventListener('change', function (e) { onPricePhoto(e.target); });
+        $('priceLibrary').addEventListener('change', function (e) { onPricePhoto(e.target); });
+        $('priceForm').addEventListener('submit', onPriceSubmit);
 
         $('supplierBtn').addEventListener('click', openSupplierPicker);
         $('supplierCloseBtn').addEventListener('click', closeSupplierPicker);

@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="icon-180.png">
     <link rel="icon" type="image/png" href="icon-180.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="app.css?v=4">
+    <link rel="stylesheet" href="app.css?v=5">
 </head>
 <body>
 
@@ -98,9 +98,32 @@
         <div id="listRows" class="list"></div>
     </main>
 
+    <!-- Price check: what each shop pays for an item (scan a barcode photo, type a code, or a name) -->
+    <main id="priceTab" class="tab" hidden>
+        <div class="card">
+            <div class="row">
+                <!-- A labelled file input, not getUserMedia: the site is plain HTTP, and the photo
+                     picker is the only camera access iOS gives an insecure page. -->
+                <label class="filebtn primary" id="priceCameraBtn">Φωτογραφία barcode
+                    <input id="priceCamera" type="file" accept="image/*" capture="environment">
+                </label>
+                <label class="filebtn" id="priceLibraryBtn">Από συλλογή
+                    <input id="priceLibrary" type="file" accept="image/*">
+                </label>
+            </div>
+            <form id="priceForm" class="pricesearch" autocomplete="off" novalidate>
+                <input id="priceQuery" type="search" placeholder="Barcode ή όνομα είδους" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+                <button id="priceFindBtn" type="submit">Εύρεση</button>
+            </form>
+            <p id="priceStatus" class="hint pricestatus" hidden></p>
+        </div>
+        <div id="priceRows" class="list"></div>
+    </main>
+
     <nav class="tabbar">
         <button id="tabFormBtn" type="button" class="active">Πληρωμή</button>
         <button id="tabListBtn" type="button">Λίστα</button>
+        <button id="tabPriceBtn" type="button">Τιμή</button>
     </nav>
 </section>
 
@@ -115,6 +138,6 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
