@@ -133,6 +133,10 @@ namespace GrKouk.Web.ERP.Data
         // Supplier codes shared between the shops, keyed by ΑΦΜ
         public DbSet<SharedSupplierItemCode> SharedSupplierItemCodes { get; set; }
 
+        // Purchase prices shared between the shops: one replaceable snapshot per shop
+        public DbSet<SharedSupplierPriceShop> SharedSupplierPriceShops { get; set; }
+        public DbSet<SharedSupplierPriceLine> SharedSupplierPriceLines { get; set; }
+
        // public DbSet<SyncItem> SyncItems { get; set; }
         
 
@@ -1144,6 +1148,18 @@ namespace GrKouk.Web.ERP.Data
                 // The pull asks for what was accepted since a server time.
                 entity.HasIndex(c => c.ReceivedAt);
                 entity.Property(c => c.Version).IsConcurrencyToken();
+            });
+
+            modelBuilder.Entity<SharedSupplierPriceShop>(entity =>
+            {
+                // The pull asks for the snapshots stored since a server time.
+                entity.HasIndex(s => s.ReceivedAt);
+            });
+
+            modelBuilder.Entity<SharedSupplierPriceLine>(entity =>
+            {
+                // A push replaces a shop's lines; a pull reads them per shop.
+                entity.HasIndex(l => l.ShopId);
             });
         }
         
