@@ -75,6 +75,12 @@ public class SharedItem : IHubReceivedStamp
 
     public DateTime? DeleteRequestedAt { get; set; }
 
+    // Item merge (ITEM_MERGE_PLAN.md phase 3): set on the duplicate, pointing at the item it was
+    // merged into. Each shop re-points its own transactions when someone there confirms it; the
+    // duplicate is then removed through the two-phase delete above. Cleared by an unmerge.
+    // Raw Guid?, no FK (registry convention, as DepositItemId).
+    public Guid? MergedIntoItemId { get; set; }
+
     // Tracking
     public DateTime ModifiedAt { get; set; }
 

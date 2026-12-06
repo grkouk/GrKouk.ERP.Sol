@@ -37,6 +37,9 @@ public class SharedItemDto
     public bool DeleteRequested { get; set; }
     public string? DeleteRequestedByShopId { get; set; }
     public DateTime? DeleteRequestedAt { get; set; }
+    // Item merge (phase 3): the item this one was merged into. Plain LWW like DeleteRequested,
+    // so an unmerge (null) propagates. Mirror of the cashier's GrKoukOrg.Erp.Dtos copy.
+    public Guid? MergedIntoItemId { get; set; }
     public DateTime ModifiedAt { get; set; }
     public string ModifiedByShopId { get; set; } = string.Empty;
     public int Version { get; set; }

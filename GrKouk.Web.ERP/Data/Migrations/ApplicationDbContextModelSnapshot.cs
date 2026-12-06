@@ -2595,6 +2595,9 @@ namespace GrKouk.Web.ERP.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<Guid?>("MergedIntoItemId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("ModifiedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")

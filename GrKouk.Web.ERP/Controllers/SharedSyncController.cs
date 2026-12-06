@@ -151,6 +151,7 @@ public class SharedSyncController : ControllerBase
                 DeleteRequested = i.DeleteRequested,
                 DeleteRequestedByShopId = i.DeleteRequestedByShopId,
                 DeleteRequestedAt = i.DeleteRequestedAt,
+                MergedIntoItemId = i.MergedIntoItemId,
                 ModifiedAt = i.ModifiedAt,
                 ModifiedByShopId = i.ModifiedByShopId,
                 Version = i.Version
@@ -310,6 +311,7 @@ public class SharedSyncController : ControllerBase
                     DeleteRequested = i.DeleteRequested,
                     DeleteRequestedByShopId = i.DeleteRequestedByShopId,
                     DeleteRequestedAt = i.DeleteRequestedAt,
+                    MergedIntoItemId = i.MergedIntoItemId,
                     ModifiedAt = i.ModifiedAt,
                     ModifiedByShopId = i.ModifiedByShopId,
                     Version = i.Version
@@ -902,6 +904,7 @@ public class SharedSyncController : ControllerBase
                         DeleteRequested = item.DeleteRequested,
                         DeleteRequestedByShopId = item.DeleteRequestedByShopId,
                         DeleteRequestedAt = item.DeleteRequestedAt,
+                        MergedIntoItemId = item.MergedIntoItemId,
                         ModifiedAt = item.ModifiedAt,
                         ModifiedByShopId = request.ShopId,
                         Version = 1
@@ -941,6 +944,7 @@ public class SharedSyncController : ControllerBase
                     existing.DeleteRequested = item.DeleteRequested;
                     existing.DeleteRequestedByShopId = item.DeleteRequestedByShopId;
                     existing.DeleteRequestedAt = item.DeleteRequestedAt;
+                    existing.MergedIntoItemId = item.MergedIntoItemId;
                     existing.ModifiedAt = item.ModifiedAt;
                     existing.ModifiedByShopId = request.ShopId;
                     existing.Version++;
@@ -1293,6 +1297,17 @@ public class SharedSyncController : ControllerBase
                 var liveReadiness = await _context.SharedItemDeleteReadinesses
                     .Where(r => r.ItemId == del.DeletedItemId).ToListAsync();
                 if (liveReadiness.Count > 0) _context.SharedItemDeleteReadinesses.RemoveRange(liveReadiness);
+
+                // Per-shop cost and stock snapshots (ITEM_MERGE_PLAN.md §4 C): no shop pushes
+                // them again for a deleted item, so without this they stayed forever and the
+                // other shop's panels kept showing the item.
+                var liveCosts = await _context.SharedItemCosts
+                    .Where(x => x.ItemId == del.DeletedItemId).ToListAsync();
+                if (liveCosts.Count > 0) _context.SharedItemCosts.RemoveRange(liveCosts);
+
+                var liveInventories = await _context.SharedInventories
+                    .Where(x => x.ItemId == del.DeletedItemId).ToListAsync();
+                if (liveInventories.Count > 0) _context.SharedInventories.RemoveRange(liveInventories);
 
                 var liveItem = await _context.SharedItems.FindAsync(del.DeletedItemId);
                 if (liveItem != null) _context.SharedItems.Remove(liveItem);
@@ -2128,6 +2143,7 @@ public class SharedSyncController : ControllerBase
                 DeleteRequested = i.DeleteRequested,
                 DeleteRequestedByShopId = i.DeleteRequestedByShopId,
                 DeleteRequestedAt = i.DeleteRequestedAt,
+                MergedIntoItemId = i.MergedIntoItemId,
                 ModifiedAt = i.ModifiedAt,
                 ModifiedByShopId = i.ModifiedByShopId,
                 Version = i.Version
