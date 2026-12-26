@@ -30,6 +30,14 @@ public class DayCloseUploadRequest
     [Required]
     public int ZNumber { get; set; }
 
+    /// <summary>
+    /// Short code of the cash machine the Z belongs to ("B" → Z450-B-CH), because each machine has its own
+    /// Z numbers. Optional: a cashier without machines leaves it out and gets Z450-CH as before.
+    /// </summary>
+    [JsonPropertyName("machineCode")]
+    [MaxLength(10)]
+    public string? MachineCode { get; set; }
+
     [JsonPropertyName("documents")]
     public List<DayCloseUploadDocument> Documents { get; set; } = new();
 }

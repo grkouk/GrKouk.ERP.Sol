@@ -133,8 +133,9 @@ public class DayCloseUploadService : IDayCloseUploadService
                     $"Document #{i}: header totals do not match line sums", "BADREQUEST");
         }
 
+        var zReference = ZReference(request.ZNumber, request.MachineCode);
         var etiologyBase =
-            $"Day Close V2 Z {request.ZNumber} {request.TransDate:dd/MM/yyyy}";
+            $"Day Close V2 Z {zReference} {request.TransDate:dd/MM/yyyy}";
 
         var createdIds = new List<int>(request.Documents.Count);
 
@@ -162,7 +163,7 @@ public class DayCloseUploadService : IDayCloseUploadService
                     PaymentMethodId = doc.ErpPaymentMethodId,
                     CompanyId = companyId,
                     SalesChannelId = DefaultSalesChannelId,
-                    TransRefCode = $"Z{request.ZNumber}-{marker}",
+                    TransRefCode = $"Z{zReference}-{marker}",
                     Etiology = $"{etiologyBase} (bucket {i + 1}/{request.Documents.Count}{(doc.IsStar ? ", star" : "")}{(doc.ErpTransactorId.HasValue ? ", platform" : "")})",
                     AmountNet = doc.AmountNet,
                     AmountFpa = doc.AmountFpa,
@@ -239,6 +240,12 @@ public class DayCloseUploadService : IDayCloseUploadService
             return ServiceResult.Error(ex.Message, "EXCEPTION");
         }
     }
+
+    /// <summary>"450-B" for the Z 450 of machine B; "450" when the cashier sent no machine.</summary>
+    public static string ZReference(int zNumber, string machineCode)
+        => string.IsNullOrWhiteSpace(machineCode)
+            ? zNumber.ToString()
+            : $"{zNumber}-{machineCode.Trim().ToUpperInvariant()}";
 
     private static List<int> ParseIdsCsv(string csv)
     {
