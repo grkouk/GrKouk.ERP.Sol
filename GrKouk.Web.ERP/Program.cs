@@ -225,7 +225,7 @@ namespace GrKouk.Web.ERP
             });
 
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(
-                "Ngo9BigBOggjHTQxAR8/V1JFaF5cXGRCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdmWXZcc3VQRGNeVEdyXURWYEg=");
+                "Ngo9BigBOggjGyl/VkN+XU9HcVRLVGpAY1J0WGBYb1xzflBPallYT3RfQFtiS3xbd0dnXH5XdnVVQmtfVA==");
             // Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Mgo+DSMBMAY9C3t2XVhhQlJHfV5AQmBIYVp/TGpJfl96cVxMZVVBJAtUQF1hTH5Sd0RiXn9ccHFXTmNZ");
 
             app.Run();
