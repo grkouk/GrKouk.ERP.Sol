@@ -1,0 +1,80 @@
+@page
+@using GrKouk.Web.ERP.Helpers.SfGrid
+@model GrKouk.Web.ERP.Pages.MainEntities.CashFlowAccounts.IndexSfModel
+
+@{
+    ViewData["Title"] = "Cash Flow Accounts";
+    var pageSizes = new[] { 10, 20, 50, 100 };
+}
+
+@section MyCss
+{
+    <link rel="stylesheet" href="~/css/searchbar.css" />
+    <link rel="stylesheet" href="~/css/sf-index.css" asp-append-version="true" />
+}
+
+@Html.AntiForgeryToken()
+<h4>@ViewData["Title"]</h4>
+
+@* Delete (single and selected) is Admin only, as the Delete page. *@
+<partial name="Sf/_SfIndexToolbar" model="@(new SfIndexToolbarModel { RowSelection = User.IsInRole("Admin") })" />
+
+<partial name="Sf/_SfIndexFilters" model="@(new SfIndexFiltersModel
+{
+    CompanyItems = Model.CompanyFilterItems,
+    SearchPlaceholder = "Code, name, company..."
+})" />
+
+<ejs-grid id="CashFlowAccountsGrid" allowPaging="true" allowSorting="true" allowMultiSorting="false"
+          allowTextWrap="true" gridLines="Both" rowHeight="32" enableHtmlSanitizer="true"
+          load="sfGridLoad" actionComplete="sfGridActionComplete" actionFailure="sfGridActionFailure"
+          dataBound="sfGridDataBound" rowSelected="sfSelectionChanged" rowDeselected="sfSelectionChanged">
+    <e-data-manager url="@Url.Page("./IndexSf", "DataSource")" adaptor="UrlAdaptor"></e-data-manager>
+    <e-grid-selectionsettings type="Multiple" checkboxOnly="true" persistSelection="true"></e-grid-selectionsettings>
+    <e-grid-pagesettings pageSize="10" pageSizes="@pageSizes"></e-grid-pagesettings>
+    <e-grid-columns>
+        <e-grid-column type="checkbox" width="40" visible="false"></e-grid-column>
+        <e-grid-column field="id" isPrimaryKey="true" visible="false"></e-grid-column>
+        <e-grid-column field="code" headerText="Code" width="120"></e-grid-column>
+        <e-grid-column field="name" headerText="Account" width="260" template="#nameTemplate"></e-grid-column>
+        <e-grid-column field="companyCodes" headerText="Company" width="140" allowSorting="false"></e-grid-column>
+        <e-grid-column headerText="" width="130" textAlign="Center" allowSorting="false"
+                       template="#actionsTemplate"></e-grid-column>
+    </e-grid-columns>
+</ejs-grid>
+
+<script id="nameTemplate" type="text/x-template">
+    <a href="@Url.Page("./Details")?id=${id}">${name}</a>
+</script>
+
+<script id="actionsTemplate" type="text/x-template">
+    <a href="@Url.Page("./Edit")?id=${id}" title="Edit"><i class="fas fa-edit fa-lg" style="color:slategray"></i></a>
+    <a href="@Url.Page("./Details")?id=${id}" title="Details" class="ms-2"><i class="fas fa-info-circle fa-lg" style="color:slategray"></i></a>
+    <a href="@Url.Page("./Delete")?id=${id}" title="Delete" class="ms-2"><i class="fas fa-trash fa-lg" style="color:slategray"></i></a>
+    <a href="@Url.Page("./Kartela")?cashFlowAccountId=${id}" title="Καρτέλλα" target="_blank" class="ms-2"><i class="fas fa-receipt fa-lg" style="color:slategray"></i></a>
+</script>
+
+<partial name="_DeleteConfirmationPartial" />
+
+@section Scripts
+{
+    <script src="https://cdn.syncfusion.com/ej2/dist/ej2.min.js"></script>
+    <script src="~/js/sf-grid-fit.js" asp-append-version="true"></script>
+    <script src="~/js/sf-index-page.js" asp-append-version="true"></script>
+    <script>
+        // Runs before <ejs-scripts>: defines the grid and filter handlers the markup names.
+        const sfIdx = sfIndexPage.create({
+            gridId: 'CashFlowAccountsGrid',
+            storageKey: 'CashFlowAccountsIndexSf',
+            defaults: { sortField: 'code', companyFilter: '0' },
+            combos: [{ id: 'CompanyFilter', key: 'companyFilter' }],
+            deleteUrl: '@Url.Page("./IndexSf", "DeleteSelected")',
+            deleteNoun: 'account(s)',
+            loadErrorText: 'Could not load the cash flow accounts'
+        });
+    </script>
+    <ejs-scripts></ejs-scripts>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => sfIdx.start());
+    </script>
+}

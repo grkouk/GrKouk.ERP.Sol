@@ -1,3 +1,5 @@
+using System;
+using System.Linq.Expressions;
 using GrKouk.Erp.Domain.CashFlow;
 using GrKouk.Erp.Dtos.CashFlowAccounts;
 
@@ -31,5 +33,17 @@ namespace GrKouk.Web.ERP.Mappings
             entity.Code = dto.Code;
             entity.Name = dto.Name;
         }
+
+        /// <summary>
+        /// EF-translatable projection for the IndexSf grid, one row per account.
+        /// CompanyCodes is filled by the caller for the loaded page only.
+        /// </summary>
+        public static readonly Expression<Func<CashFlowAccount, CashFlowAccountListDto>> ToListDto =
+            src => new CashFlowAccountListDto
+            {
+                Id = src.Id,
+                Code = src.Code,
+                Name = src.Name
+            };
     }
 }

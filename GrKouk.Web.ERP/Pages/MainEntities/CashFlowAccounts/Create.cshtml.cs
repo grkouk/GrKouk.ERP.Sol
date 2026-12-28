@@ -77,7 +77,7 @@ namespace GrKouk.Web.ERP.Pages.MainEntities.CashFlowAccounts
                 await transaction.CommitAsync();
                 _toastNotification.AddSuccessToastMessage("CashFlow Account Created");
 
-                return RedirectToPage("./Index");
+                return RedirectToPage("./IndexSf");
             }
             catch (Exception e)
             {

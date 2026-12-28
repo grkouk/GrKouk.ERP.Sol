@@ -132,7 +132,7 @@ namespace GrKouk.Web.ERP.Pages.MainEntities.CashFlowAccounts
                 return Page();
             }
 
-            return RedirectToPage("./Index");
+            return RedirectToPage("./IndexSf");
         }
 
         private bool ItemExists(int id)
