@@ -1200,9 +1200,23 @@
         $('listSearch').addEventListener('input', onListSearch);
 
         startServerWatch();
+        watchTopbarHeight();
 
         if (store.get(KEY.access) && store.get(KEY.refresh)) enterApp();
         else showLogin('');
+    }
+
+    // The payments list filters stick right under the top bar; its height changes with the
+    // server strip and the safe area, so it is measured rather than fixed in CSS.
+    function watchTopbarHeight() {
+        var bar = document.querySelector('#mainView .topbar');
+        if (!bar) return;
+        var set = function () {
+            document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+        };
+        if (window.ResizeObserver) new ResizeObserver(set).observe(bar);
+        window.addEventListener('resize', set);
+        set();
     }
 
     init();

@@ -226,6 +226,19 @@ button.primary:disabled { background: var(--muted); border-color: var(--muted); 
 
 .summary { margin: 0 16px 8px; font-size: 14px; color: var(--muted); }
 
+/* Payments list: the filters and the summary stay under the top bar while the rows scroll.
+   --topbar-h is the top bar's height, kept by app.js (it grows when the server strip shows). */
+.listhead {
+    position: sticky;
+    top: var(--topbar-h, 0px);
+    z-index: 4;
+    display: flow-root;
+    background: var(--bg);
+}
+.listhead .card { margin-top: 8px; margin-bottom: 8px; }
+.listhead .filters label { margin-bottom: 8px; }
+.listhead .summary { margin-bottom: 0; padding-bottom: 8px; }
+
 .list { margin: 0 16px; }
 
 .item {

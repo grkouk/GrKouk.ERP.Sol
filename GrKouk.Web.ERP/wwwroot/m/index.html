@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="icon-180.png">
     <link rel="icon" type="image/png" href="icon-180.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="app.css?v=5">
+    <link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 
@@ -83,18 +83,21 @@
 
     <!-- Payments list -->
     <main id="listTab" class="tab" hidden>
-        <div class="card filters">
-            <div class="row">
-                <label>Από
-                    <input id="listFrom" type="date">
-                </label>
-                <label>Έως
-                    <input id="listTo" type="date">
-                </label>
+        <!-- Stays under the top bar while the rows scroll. -->
+        <div class="listhead">
+            <div class="card filters">
+                <div class="row">
+                    <label>Από
+                        <input id="listFrom" type="date">
+                    </label>
+                    <label>Έως
+                        <input id="listTo" type="date">
+                    </label>
+                </div>
+                <input id="listSearch" type="search" placeholder="Αναζήτηση προμηθευτή, ΑΦΜ, αρ. παραστατικού" autocomplete="off">
             </div>
-            <input id="listSearch" type="search" placeholder="Αναζήτηση προμηθευτή, ΑΦΜ, αρ. παραστατικού" autocomplete="off">
+            <p id="listSummary" class="summary"></p>
         </div>
-        <p id="listSummary" class="summary"></p>
         <div id="listRows" class="list"></div>
     </main>
 
@@ -138,6 +141,6 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
