@@ -8,8 +8,8 @@
         localStorage.setItem('theme', theme);
 
         const themeHref = theme === 'dark'
-            ? 'https://cdn.syncfusion.com/ej2/28.1.38/bootstrap5-dark.css'
-            : 'https://cdn.syncfusion.com/ej2/28.1.38/bootstrap5.css';
+            ? '@GrKouk.Web.ERP.Helpers.SyncfusionCdn.Theme("bootstrap5-dark")'
+            : '@GrKouk.Web.ERP.Helpers.SyncfusionCdn.Theme("bootstrap5")';
 
         syncfusionTheme.setAttribute('href', themeHref);
     }

@@ -252,7 +252,9 @@ window.sfIndexPage = (() => {
         window.sfSelectionChanged = () => selectionChanged();
 
         // Column value accessor for amounts: valueAccessor="sfCurrencyAccessor".
-        window.sfCurrencyAccessor = (field, data) => formatCurrency(data[field]);
+        // Intl puts a no-break space before the currency sign; with enableHtmlSanitizer the
+        // grid (35.x) shows it as the literal text "&nbsp;", so a plain space is used instead.
+        window.sfCurrencyAccessor = (field, data) => formatCurrency(data[field]).replace(/[\u00a0\u202f]/g, ' ');
 
         window.sfFilterChanged = (args) => {
             // Ignore the programmatic changes made when the remembered filters are restored.
