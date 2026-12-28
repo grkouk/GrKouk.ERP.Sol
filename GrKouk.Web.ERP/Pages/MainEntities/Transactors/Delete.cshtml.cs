@@ -1,11 +1,9 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using GrKouk.Erp.Domain.Shared;
 using GrKouk.Web.ERP.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using NToastNotify;
 
@@ -51,47 +49,22 @@ namespace GrKouk.Web.Erp.Pages.MainEntities.Transactors
             }
 
             Transactor = await _context.Transactors.FindAsync(id);
-
-            if (Transactor != null)
+            if (Transactor == null)
             {
-                _context.Transactors.Remove(Transactor);
-
-                try
-                {
-                    await _context.SaveChangesAsync();
-                }
-                catch (Exception ex)
-                {
-                    if (ex.GetBaseException() is SqlException)
-                    {
-                        if (ex.InnerException != null)
-                        {
-                            int errorCode = ((SqlException)ex.InnerException).Number;
-                            switch (errorCode)
-                            {
-                                case 2627:  // Unique constraint error
-                                    break;
-                                case 547:   // Constraint check violation
-                                    _toastNotification.AddErrorToastMessage("Ο συν/νος έχει κινήσεις και δεν μπορεί να διαγραφεί");
-
-                                    break;
-                                case 2601:  // Duplicated key row error
-                                    break;
-                                default:
-                                    break;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // handle normal exception
-                        throw;
-                    }
-                    
-                }
+                return RedirectToPage("./IndexSf");
             }
 
-            return RedirectToPage("./Index");
+            var error = await TransactorDeletion.DeleteAsync(_context, Transactor);
+            if (error != null)
+            {
+                _toastNotification.AddErrorToastMessage(error);
+            }
+            else
+            {
+                _toastNotification.AddSuccessToastMessage("Delete operation was successfull");
+            }
+
+            return RedirectToPage("./IndexSf");
         }
 
         //private void HandleException(Exception exception)

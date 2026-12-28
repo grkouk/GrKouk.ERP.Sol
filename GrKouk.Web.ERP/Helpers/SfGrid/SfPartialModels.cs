@@ -37,11 +37,17 @@ public class SfIndexFiltersModel
     /// <summary>Active / inactive status (see <see cref="SfIndexLookups.GetActiveItems"/>); sent as "activeFilter".</summary>
     public List<SfFilterItem> ActiveItems { get; set; }
 
-    /// <summary>Warehouse item nature (see <see cref="SfIndexLookups.GetWarehouseItemNatureItems"/>); sent as "natureFilter".</summary>
-    public List<SfFilterItem> NatureItems { get; set; }
+    /// <summary>Page-specific combos shown after the company combo (item nature, transactor type...).</summary>
+    public List<SfComboFilter> Combos { get; set; }
 
     public string SearchPlaceholder { get; set; } = "Search...";
 }
+
+/// <summary>
+/// A page-specific filter combo. <paramref name="Id"/> is the element id the page lists in
+/// sf-index-page.js <c>combos</c>; the first item is the initial value.
+/// </summary>
+public record SfComboFilter(string Id, string Placeholder, List<SfFilterItem> Items);
 
 /// <summary>Model of Pages/Shared/Sf/_SfTotalsBar: page and grand totals under the grid.</summary>
 public class SfTotalsBarModel

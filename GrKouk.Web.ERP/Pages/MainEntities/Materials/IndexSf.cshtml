@@ -28,7 +28,7 @@
 <partial name="Sf/_SfIndexFilters" model="@(new SfIndexFiltersModel
 {
     CompanyItems = Model.CompanyFilterItems,
-    NatureItems = Model.NatureFilterItems,
+    Combos = new List<SfComboFilter> { new("NatureFilter", "Nature", Model.NatureFilterItems) },
     ActiveItems = Model.ActiveFilterItems,
     SearchPlaceholder = "Code, name, barcode, category..."
 })" />

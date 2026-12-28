@@ -1,6 +1,6 @@
 @model GrKouk.Web.ERP.Helpers.SfGrid.SfIndexFiltersModel
 @* The filters panel of a Syncfusion index page: search box plus the optional period (with custom
-   dates), company, item nature, status and display currency combos. The element ids and change handlers are the ones
+   dates), company, page-specific, status and display currency combos. The element ids and change handlers are the ones
    sf-index-page.js expects. *@
 <div class="collapse show" id="filterCollapse">
     <div class="row align-items-end g-2 mb-2">
@@ -48,15 +48,18 @@
                 </ejs-combobox>
             </div>
         }
-        @if (Model.NatureItems != null)
+        @if (Model.Combos != null)
         {
-            <div class="col-md-2 col-sm-6">
-                <ejs-combobox id="NatureFilter" dataSource="@Model.NatureItems" value="@("")"
-                              placeholder="Nature" floatLabelType="Always"
-                              allowCustom="false" showClearButton="false" change="sfFilterChanged">
-                    <e-combobox-fields text="Text" value="Value"></e-combobox-fields>
-                </ejs-combobox>
-            </div>
+            foreach (var combo in Model.Combos)
+            {
+                <div class="col-md-2 col-sm-6">
+                    <ejs-combobox id="@combo.Id" dataSource="@combo.Items" value="@(combo.Items.FirstOrDefault()?.Value)"
+                                  placeholder="@combo.Placeholder" floatLabelType="Always" allowFiltering="true"
+                                  allowCustom="false" showClearButton="false" change="sfFilterChanged">
+                        <e-combobox-fields text="Text" value="Value"></e-combobox-fields>
+                    </ejs-combobox>
+                </div>
+            }
         }
         @if (Model.ActiveItems != null)
         {

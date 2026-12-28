@@ -33,6 +33,12 @@ public static class SfIndexLookups
                 .Select(n => new SfFilterItem { Value = ((int)n).ToString(), Text = n.GetDescription() }))
             .ToList();
 
+    /// <summary>Transactor type filter items: "0" all, then the types by name.</summary>
+    public static async Task<List<SfFilterItem>> GetTransactorTypeItemsAsync(ApiDbContext context) =>
+        (await FiltersHelper.GetTransactorTypeFilterListAsync(context))
+        .Select(p => new SfFilterItem { Value = p.Value, Text = p.Text })
+        .ToList();
+
     /// <summary>The period list. The shared list repeats some "last year" months; a combo needs unique values.</summary>
     public static List<SfFilterItem> GetDatePeriodItems() =>
         DateFilter.GetDateFiltersSelectList()

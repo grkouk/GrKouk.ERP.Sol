@@ -1,3 +1,5 @@
+using System;
+using System.Linq.Expressions;
 using GrKouk.Erp.Domain.Shared;
 using GrKouk.Erp.Dtos.Transactors;
 
@@ -68,5 +70,23 @@ namespace GrKouk.Web.ERP.Mappings
             TransactorTypeName = src.TransactorType?.Name,
             TransactorTypeCode = src.TransactorType?.Code
         };
+
+        /// <summary>
+        /// EF-translatable projection for the IndexSf grid, one row per transactor.
+        /// CompanyCodes is filled by the caller for the loaded page only.
+        /// </summary>
+        public static readonly Expression<Func<Transactor, TransactorIndexDto>> ToIndexDto =
+            src => new TransactorIndexDto
+            {
+                Id = src.Id,
+                Code = src.Code,
+                Name = src.Name,
+                TaxNumber = src.TaxNumber,
+                EMail = src.EMail,
+                City = src.City,
+                PhoneMobile = src.PhoneMobile,
+                TransactorTypeId = src.TransactorTypeId,
+                TransactorTypeCode = src.TransactorType.Code
+            };
     }
 }

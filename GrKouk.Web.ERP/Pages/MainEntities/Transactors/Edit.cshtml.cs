@@ -127,7 +127,7 @@ namespace GrKouk.Web.Erp.Pages.MainEntities.Transactors
                 _toastNotification.AddErrorToastMessage(e.Message);
             }
 
-            return RedirectToPage("./Index");
+            return RedirectToPage("./IndexSf");
         }
 
         private bool TransactorExists(int id)

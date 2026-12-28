@@ -71,7 +71,7 @@ namespace GrKouk.Web.Erp.Pages.MainEntities.Transactors {
                 await transaction.CommitAsync();
                 _toastNotification.AddSuccessToastMessage("Transactor Created");
 
-                return RedirectToPage("./Index");
+                return RedirectToPage("./IndexSf");
             }
             catch (Exception e) {
                 Console.WriteLine(e);
