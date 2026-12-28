@@ -16,7 +16,13 @@ public class SfIndexToolbarModel
 
     /// <summary>Show the row selectors toggle and the Actions (Delete Selected) menu.</summary>
     public bool RowSelection { get; set; } = true;
+
+    /// <summary>Extra links after "Create New" (related pages); null or empty shows none.</summary>
+    public List<SfToolbarLink> Links { get; set; }
 }
+
+/// <summary>A link of the index toolbar: text and Razor page.</summary>
+public record SfToolbarLink(string Text, string Page);
 
 /// <summary>
 /// Model of Pages/Shared/Sf/_SfIndexFilters: the search box plus the optional standard filters.
@@ -30,6 +36,9 @@ public class SfIndexFiltersModel
 
     /// <summary>Active / inactive status (see <see cref="SfIndexLookups.GetActiveItems"/>); sent as "activeFilter".</summary>
     public List<SfFilterItem> ActiveItems { get; set; }
+
+    /// <summary>Warehouse item nature (see <see cref="SfIndexLookups.GetWarehouseItemNatureItems"/>); sent as "natureFilter".</summary>
+    public List<SfFilterItem> NatureItems { get; set; }
 
     public string SearchPlaceholder { get; set; } = "Search...";
 }

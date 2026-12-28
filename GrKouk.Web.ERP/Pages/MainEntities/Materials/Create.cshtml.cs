@@ -126,7 +126,7 @@ namespace GrKouk.Web.ERP.Pages.MainEntities.Materials
                     return Page();
                 }
                 _toastNotification.AddSuccessToastMessage("Warehouse Item saved");
-                return RedirectToPage("./Index");
+                return RedirectToPage("./IndexSf");
             }
             catch (Exception e)
             {
@@ -168,7 +168,7 @@ namespace GrKouk.Web.ERP.Pages.MainEntities.Materials
                 await transaction.CommitAsync();
                 _toastNotification.AddSuccessToastMessage("WarehouseItem Created");
                 
-                return RedirectToPage("./Index");
+                return RedirectToPage("./IndexSf");
             }
             catch (Exception e)
             {

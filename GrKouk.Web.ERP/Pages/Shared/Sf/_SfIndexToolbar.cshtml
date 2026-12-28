@@ -8,6 +8,15 @@
                 <a class="nav-link" asp-page="@Model.CreatePage">Create New</a>
             </li>
         }
+        @if (Model.Links != null)
+        {
+            foreach (var link in Model.Links)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" asp-page="@link.Page">@link.Text</a>
+                </li>
+            }
+        }
         @if (Model.Diaries is { Count: > 0 })
         {
             <li class="nav-item dropdown">

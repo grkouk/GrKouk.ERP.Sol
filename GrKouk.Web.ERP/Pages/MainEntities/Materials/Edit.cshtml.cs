@@ -162,7 +162,7 @@ namespace GrKouk.Web.ERP.Pages.MainEntities.Materials
                 return Page();
             }
 
-            return RedirectToPage("./Index");
+            return RedirectToPage("./IndexSf");
         }
 
         private bool MaterialExists(int id)

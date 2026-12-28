@@ -26,6 +26,13 @@ public static class SfIndexLookups
         new SfFilterItem { Value = "0", Text = "Inactive" }
     };
 
+    /// <summary>Warehouse item nature filter items: "" all, then each nature by its description.</summary>
+    public static List<SfFilterItem> GetWarehouseItemNatureItems() =>
+        new[] { new SfFilterItem { Value = "", Text = "{All}" } }
+            .Concat(Enum.GetValues<WarehouseItemNatureEnum>()
+                .Select(n => new SfFilterItem { Value = ((int)n).ToString(), Text = n.GetDescription() }))
+            .ToList();
+
     /// <summary>The period list. The shared list repeats some "last year" months; a combo needs unique values.</summary>
     public static List<SfFilterItem> GetDatePeriodItems() =>
         DateFilter.GetDateFiltersSelectList()

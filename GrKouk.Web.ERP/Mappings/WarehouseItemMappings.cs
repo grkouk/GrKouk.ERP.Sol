@@ -135,6 +135,23 @@ namespace GrKouk.Web.ERP.Mappings
                 CompanyCode = src.Company.Code
             };
 
+        /// <summary>
+        /// EF-translatable projection for the IndexSf grid, one row per item.
+        /// CompanyCodes is filled by the caller for the loaded page only.
+        /// </summary>
+        public static readonly Expression<Func<WarehouseItem, WarehouseItemIndexDto>> ToIndexDto =
+            src => new WarehouseItemIndexDto
+            {
+                Id = src.Id,
+                Code = src.Code,
+                Name = src.Name,
+                Active = src.Active,
+                WarehouseItemNature = src.WarehouseItemNature,
+                MaterialType = src.MaterialType,
+                FpaDefName = src.FpaDef.Name,
+                MaterialCategoryName = src.MaterialCaterory.Name
+            };
+
         /// <summary>EF-translatable list projection, one row per item and company. Url is set by the caller.</summary>
         public static readonly Expression<Func<CompanyWarehouseItemMapping, WarehouseItemBigClass>> ToBigClass =
             src => new WarehouseItemBigClass

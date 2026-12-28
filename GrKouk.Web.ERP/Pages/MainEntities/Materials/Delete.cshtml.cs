@@ -99,7 +99,7 @@ namespace GrKouk.Web.ERP.Pages.MainEntities.Materials
                 }
             }
 
-            return RedirectToPage("./Index");
+            return RedirectToPage("./IndexSf");
         }
         
         public async Task<IActionResult> OnPostAsync(int? id)
@@ -120,7 +120,7 @@ namespace GrKouk.Web.ERP.Pages.MainEntities.Materials
             _toastNotification.AddSuccessToastMessage("Delete operation was successfull");
            
 
-            return RedirectToPage("./Index");
+            return RedirectToPage("./IndexSf");
         }
     }
 }
