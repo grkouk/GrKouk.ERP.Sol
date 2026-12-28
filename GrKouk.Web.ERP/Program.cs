@@ -127,6 +127,12 @@ namespace GrKouk.Web.ERP
                     PositionClass = ToastPositions.BottomRight,
                     TimeOut = 5000,
                     ExtendedTimeOut = 1000
+                }, new NToastNotifyOption
+                {
+                    // Toasts are shown on page loads only. The AJAX toasts wrap window.fetch and drop
+                    // the headers of Request objects, which Syncfusion grids (35.x) send: the
+                    // antiforgery token is lost and every grid request after the first one fails (400).
+                    DisableAjaxToasts = true
                 });
 
             // Session
